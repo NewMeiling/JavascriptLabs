@@ -1,1 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 1</title>
+</head>
+<body>
+  <script>
+    // Завдання 1. Логічний вираз (Варіант 8)
+    console.log('--- Завдання 1 ---');
+    let x = -2;
+    let y = 3;
+    let cond1 = (Math.pow(x, 2) + Math.pow(y, 2) > 8) && (Math.abs(x - y) <= 4);
+    console.log('x =', x, ', y =', y);
+    console.log('Результат:', cond1 ? 'TRUE' : 'FALSE');
 
+    // Завдання 2. Вираз з проміжними змінними (Варіант 8)
+    console.log('--- Завдання 2 ---');
+    let tau = 3.3;
+    let d = Math.log(Math.abs(tau + 1)) - Math.cos(tau);
+    let n = Math.sqrt(Math.abs(Math.pow(d, 3) - 2 * d)) + Math.pow(Math.atan(d), 2);
+    console.log('d =', d);
+    console.log('n =', n);
+
+    // Завдання 3. Кусково-задана функція (Варіант 8)
+    console.log('--- Завдання 3 ---');
+    x = 1;
+    let y3;
+    if (x > 0 && x < Math.PI) {
+      y3 = 1 / Math.tan(x);
+    } else if (x <= 0 || x >= Math.PI) {
+      y3 = 1;
+    }
+    console.log('x =', x, ', y =', y3);
+
+    // Завдання 4. Табулювання функції (Варіант 8)
+    console.log('--- Завдання 4а: відрізок [0; 4], крок 0.4 ---');
+    function f4(val) {
+      return Math.sqrt(val + 2) / (3 * val - 1);
+    }
+    for (let t = 0; t <= 4 + 1e-9; t += 0.4) {
+      console.log(`x = ${t.toFixed(2)}, y = ${f4(t).toFixed(5)}`);
+    }
+
+    console.log('--- Завдання 4б: 5 значень з x = 2, крок 0.25 ---');
+    let xStart = 2;
+    let dx2 = 0.25;
+    let count = 5;
+    let idx = 0;
+    let curX = xStart;
+    while (idx < count) {
+      console.log(`x = ${curX.toFixed(2)}, y = ${f4(curX).toFixed(5)}`);
+      curX += dx2;
+      idx++;
+    }
+
+    // Завдання 5. Сума та добуток (Варіант 8)
+    console.log('--- Завдання 5 ---');
+    let k = 2;
+    let sum = 0;
+    for (let j = k; j <= 9; j++) {
+      sum += (j + 4) / (2 * Math.pow(j, 2) - 1);
+    }
+    console.log('Сума y =', sum);
+
+    let n5 = 10;
+    let prod = 1;
+    for (let l = 3; l <= n5; l++) {
+      prod *= Math.pow(-1, l) * (l + 1) / (l + 5);
+    }
+    console.log('Добуток Z =', prod);
+  </script>
+</body>
+</html>
