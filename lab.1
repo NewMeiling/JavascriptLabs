@@ -1,0 +1,71 @@
+// Завдання 1 (Варіант 8)
+// Умова: x^2 + y^2 > 8 та |x - y| <= 4 при x = -2; y = 3
+console.log('Starting task 1 (Variant 8)');
+let x1 = -2;
+let y1 = 3;
+if ((Math.pow(x1, 2) + Math.pow(y1, 2) > 8) && (Math.abs(x1 - y1) <= 4)) {
+    console.log(true);
+} else {
+    console.log(false);
+}
+
+// Завдання 2 (Варіант 8)
+// Умова: n = sqrt(|d^3 - 2d|) + arctg^2(d), d = ln|tau + 1| - cos(tau), tau = 3.3
+console.log('Starting task 2 (Variant 8)');
+let tau = 3.3;
+let d = Math.log(Math.abs(tau + 1)) - Math.cos(tau);
+let n2 = Math.sqrt(Math.abs(Math.pow(d, 3) - 2 * d)) + Math.pow(Math.atan(d), 2);
+console.log('d =', d);
+console.log('n =', n2);
+
+// Завдання 3 (Варіант 8)
+// Умова: y = ctg(x) при 0 < x < pi; y = 1 при x <= 0 або x >= pi
+console.log('Starting task 3 (Variant 8)');
+let x3 = 1.5; // тестове значення з проміжку (0; pi)
+let y3 = null;
+if (x3 > 0 && x3 < Math.PI) {
+    y3 = 1 / Math.tan(x3); // ctg(x) = 1 / tg(x)
+} else if (x3 <= 0 || x3 >= Math.PI) {
+    y3 = 1;
+} else {
+    console.log('None of conditions is true');
+}
+console.log('x =', x3, 'y =', y3);
+
+// Завдання 4 (Варіант 8)
+// Умова: y = sqrt(x + 2) / (3x - 1)
+// а) 0 <= x <= 4, dx = 0.4
+console.log('Starting task 4 Part 1 (Variant 8)');
+for (let x = 0; x <= 4 + 1e-9; x += 0.4) {
+    let y = Math.sqrt(x + 2) / (3 * x - 1);
+    console.log(`x = ${x.toFixed(2)}, y = ${y.toFixed(5)}`);
+}
+
+// б) x >= 2, dx = 0.25, n = 5
+console.log('Starting task 4 Part 2 (Variant 8)');
+let x4 = 2;
+let count = 5;
+while (count > 0) {
+    let y = Math.sqrt(x4 + 2) / (3 * x4 - 1);
+    console.log(`x = ${x4.toFixed(2)}, y = ${y.toFixed(5)}`);
+    x4 += 0.25;
+    count--;
+}
+// Завдання 5 (Варіант 8)
+// Сума: y = sum(j = k..9) (j + 4) / (2j^2 - 1), k = 2
+console.log('Starting task 5 Part 1 (Variant 8)');
+let y5 = 0;
+let k5 = 2;
+for (let j = k5; j <= 9; j++) {
+    y5 += (j + 4) / (2 * Math.pow(j, 2) - 1);
+}
+console.log('y =', y5);
+
+// Добуток: Z = prod(l = 3..n) (-1)^l * (l + 1) / (l + 5), n = 10
+console.log('Starting task 5 Part 2 (Variant 8)');
+let Z = 1;
+let n5 = 10;
+for (let l = 3; l <= n5; l++) {
+    Z *= Math.pow(-1, l) * (l + 1) / (l + 5);
+}
+console.log('Z =', Z);
