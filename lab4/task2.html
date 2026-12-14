@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 4 — Завдання 2 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 2. Клас Repository та три екземпляри для сутностей Варіанта 8
+    class Repository {
+      #items = [];
+
+      constructor(initialItems = []) {
+        this.#items = [...initialItems];
+      }
+
+      create(item) {
+        this.#items.push(item);
+        return item;
+      }
+
+      readById(id) {
+        return this.#items.find(item => item.id === id);
+      }
+
+      readAll() {
+        return [...this.#items];
+      }
+
+      update(id, changes) {
+        const item = this.readById(id);
+        if (item) {
+          Object.assign(item, changes);
+        }
+        return item;
+      }
+
+      delete(id) {
+        this.#items = this.#items.filter(item => item.id !== id);
+      }
+    }
+
+    const operatorRepository = new Repository();
+    const connectionRepository = new Repository();
+    const subscriberRepository = new Repository();
+
+    console.log("Створено три репозиторії: operatorRepository, connectionRepository, subscriberRepository");
+    console.log("Початкова кількість елементів у кожному:", {
+      operators: operatorRepository.readAll().length,
+      connections: connectionRepository.readAll().length,
+      subscribers: subscriberRepository.readAll().length
+    });
+  </script>
+</body>
+</html>
