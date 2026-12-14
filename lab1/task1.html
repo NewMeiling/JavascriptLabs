@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 1 — Завдання 1 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 1. Логічний вираз (Варіант 8)
+    let x = -2;
+    let y = 3;
+    let part1 = (Math.pow(x, 2) + Math.pow(y, 2)) > 8;
+    let part2 = Math.abs(x - y) <= 4;
+    let result = part1 && part2;
+
+    console.log("Вхідні дані: x =", x, ", y =", y);
+    console.log("Проміжний результат (x^2 + y^2 > 8):", part1);
+    console.log("Проміжний результат (|x - y| <= 4):", part2);
+    console.log("Результат:", result ? "TRUE" : "FALSE");
+  </script>
+</body>
+</html>
