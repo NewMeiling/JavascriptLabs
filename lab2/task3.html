@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 2 — Завдання 3 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 3. Визначити максимальний елемент масиву P(6) та його номер (Варіант 8)
+    const P = [3.3, -8.8, 1.1, 9.9, -2.2, 0.0];
+    console.log("Масив P:", P);
+
+    let maxVal = P[0];
+    let maxIndex = 0;
+    console.log(`Початковий максимум: P[0] = ${maxVal} (порядковий номер 1)`);
+
+    for (let i = 1; i < P.length; i++) {
+      if (P[i] > maxVal) {
+        maxVal = P[i];
+        maxIndex = i;
+        console.log(`Новий максимум: ${maxVal} на позиції #${maxIndex + 1}`);
+      }
+    }
+
+    console.log(`Максимальний елемент: ${maxVal}, порядковий номер: ${maxIndex + 1}`);
+  </script>
+</body>
+</html>
