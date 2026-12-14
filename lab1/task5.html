@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 1 — Завдання 5 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 5. Сума та добуток (Варіант 8)
+    let k = 2;
+    let y = 0;
+    for (let j = k; j <= 9; j++) {
+      y += (j + 4) / (2 * Math.pow(j, 2) - 1);
+    }
+    console.log("Початкове значення k =", k);
+    console.log("Результат суми y =", y);
+
+    let n = 10;
+    let Z = 1;
+    for (let l = 3; l <= n; l++) {
+      Z *= Math.pow(-1, l) * (l + 1) / (l + 5);
+    }
+    console.log("Верхня межа n =", n);
+    console.log("Результат добутку Z =", Z);
+  </script>
+</body>
+</html>
