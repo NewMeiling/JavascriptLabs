@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 4 — Завдання 5 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 5. CRUD-операції на репозиторії центральної сутності "Підключення" (Варіант 8)
+    class Repository {
+      #items = [];
+
+      constructor(initialItems = []) {
+        this.#items = [...initialItems];
+      }
+
+      create(item) {
+        this.#items.push(item);
+        return item;
+      }
+
+      readById(id) {
+        return this.#items.find(item => item.id === id);
+      }
+
+      readAll() {
+        return [...this.#items];
+      }
+
+      update(id, changes) {
+        const item = this.readById(id);
+        if (item) {
+          Object.assign(item, changes);
+        }
+        return item;
+      }
+
+      delete(id) {
+        this.#items = this.#items.filter(item => item.id !== id);
+      }
+    }
+
+    class Connection {
+      constructor(id, operatorId, subscriberId, number, tariffPlan, debt, installDate, status, connectionType) {
+        this.id = id;
+        this.operatorId = operatorId;
+        this.subscriberId = subscriberId;
+        this.number = number;
+        this.tariffPlan = tariffPlan;
+        this.debt = debt;
+        this.installDate = installDate;
+        this.status = status;
+        this.connectionType = connectionType;
+      }
+    }
+
+    const connectionRepository = new Repository([
+      new Connection("CN-1", "OP-1", "SUB-1", "+380674501122", "LOVE UA Світло", 0, "2024-05-12", "активне", "мобільний"),
+      new Connection("CN-2", "OP-1", "SUB-2", "+380674503344", "Ваш Вибір", 120, "2024-09-03", "активне", "мобільний"),
+      new Connection("CN-3", "OP-2", "SUB-3", "+380503109988", "Joice Start", 0, "2025-01-20", "активне", "мобільний")
+    ]);
+
+    console.log("1. Початковий стан репозиторію підключень:", connectionRepository.readAll());
+
+    console.log("2. CREATE — додаємо нове підключення CN-4:");
+    connectionRepository.create(
+      new Connection("CN-4", "OP-3", "SUB-1", "+380637001199", "Вільний Лайф", 0, "2025-03-15", "активне", "мобільний")
+    );
+    console.log("Стан після CREATE:", connectionRepository.readAll());
+
+    console.log("3. READ — пошук підключення за id 'CN-2':");
+    console.log("Знайдено:", connectionRepository.readById("CN-2"));
+
+    console.log("4. UPDATE — оновлюємо заборгованість та статус для 'CN-2':");
+    connectionRepository.update("CN-2", { debt: 0, status: "оплачено" });
+    console.log("Стан після UPDATE:", connectionRepository.readAll());
+
+    console.log("5. DELETE — видаляємо підключення 'CN-3':");
+    connectionRepository.delete("CN-3");
+    console.log("Стан після DELETE:", connectionRepository.readAll());
+  </script>
+</body>
+</html>
