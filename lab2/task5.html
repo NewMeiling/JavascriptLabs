@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 2 — Завдання 5 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 5. Ітерація по масиву об'єктів "Оператор зв'язку" (Варіант 8)
+    const operators = [
+      {
+        name: "Kyivstar",
+        code: "067",
+        numbersCount: 24500000
+      },
+      {
+        name: "Vodafone Ukraine",
+        code: "050",
+        numbersCount: 15200000
+      },
+      {
+        name: "lifecell",
+        code: "063",
+        numbersCount: 8900000
+      }
+    ];
+
+    let index = 1;
+    for (const op of operators) {
+      console.log(`Оператор #${index}: Назва — "${op.name}", код оператора — ${op.code}, кількість номерів — ${op.numbersCount}`);
+      index++;
+    }
+  </script>
+</body>
+</html>
