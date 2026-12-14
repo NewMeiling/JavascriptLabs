@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 3 — Завдання 1 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 1. Функція Create для сутності "Оператор зв'язку" (Варіант 8)
+    const initialOperators = [
+      { id: "OP-01", name: "Kyivstar", code: "067", numbersCount: 24500000 },
+      { id: "OP-02", name: "Vodafone Ukraine", code: "050", numbersCount: 15200000 },
+      { id: "OP-03", name: "lifecell", code: "063", numbersCount: 8900000 }
+    ];
+
+    function createOperator(operators, newOperator) {
+      return [...operators, newOperator];
+    }
+
+    const updatedList = createOperator(initialOperators, {
+      id: "OP-04",
+      name: "Kyivstar (додатковий код)",
+      code: "098",
+      numbersCount: 5400000
+    });
+
+    console.log("Початковий масив (довжина):", initialOperators.length, initialOperators);
+    console.log("Новий масив після Create (довжина):", updatedList.length, updatedList);
+  </script>
+</body>
+</html>
