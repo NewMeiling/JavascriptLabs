@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 3 — Додаткове (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Додатково: узагальнені функції updateById та deleteById
+    function updateById(items, id, changes) {
+      return items.map(item => (item.id === id ? { ...item, ...changes } : item));
+    }
+
+    function deleteById(items, id) {
+      return items.filter(item => item.id !== id);
+    }
+
+    const operators = [
+      { id: "OP-01", name: "Kyivstar", code: "067", numbersCount: 24500000 },
+      { id: "OP-02", name: "Vodafone Ukraine", code: "050", numbersCount: 15200000 },
+      { id: "OP-03", name: "lifecell", code: "063", numbersCount: 8900000 }
+    ];
+
+    const updated = updateById(operators, "OP-02", { code: "099" });
+    const afterDelete = deleteById(updated, "OP-01");
+
+    console.log("Вихідний масив:", operators);
+    console.log("Після updateById (OP-02):", updated);
+    console.log("Після deleteById (OP-01):", afterDelete);
+  </script>
+</body>
+</html>
