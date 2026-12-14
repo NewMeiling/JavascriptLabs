@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 2 — Завдання 1 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 1. Табулювання через функцію (Варіант 8)
+    function f(x) {
+      return Math.sqrt(x + 2) / (3 * x - 1);
+    }
+
+    // а) відрізок [0; 4], крок 0.4
+    console.log("--- Завдання 1а: відрізок [0; 4], крок 0.4 ---");
+    let a = 0, b = 4, dx = 0.4;
+    for (let x = a; x <= b + 1e-9; x += dx) {
+      console.log(`x = ${x.toFixed(2)}, y = ${f(x).toFixed(5)}`);
+    }
+
+    // б) n = 5 значень, починаючи з x0 = 2, крок 0.25
+    console.log("--- Завдання 1б: 5 значень, починаючи з x = 2, крок 0.25 ---");
+    let x0 = 2, dx2 = 0.25, n = 5;
+    let x = x0, i = 0;
+    while (i < n) {
+      console.log(`x = ${x.toFixed(2)}, y = ${f(x).toFixed(5)}`);
+      x += dx2;
+      i++;
+    }
+  </script>
+</body>
+</html>
