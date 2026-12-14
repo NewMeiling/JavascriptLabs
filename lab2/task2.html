@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 2 — Завдання 2 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 2. Сума та добуток через функції (Варіант 8)
+    function term(j) {
+      return (j + 4) / (2 * Math.pow(j, 2) - 1);
+    }
+
+    function factor(l) {
+      return Math.pow(-1, l) * (l + 1) / (l + 5);
+    }
+
+    let k = 2;
+    let y = 0;
+    for (let j = k; j <= 9; j++) {
+      const currentTerm = term(j);
+      y += currentTerm;
+      console.log(`j = ${j}, доданок = ${currentTerm.toFixed(6)}, поточна сума = ${y.toFixed(6)}`);
+    }
+    console.log("Кінцевий результат суми y =", y);
+
+    let n = 10;
+    let Z = 1;
+    for (let l = 3; l <= n; l++) {
+      const currentFactor = factor(l);
+      Z *= currentFactor;
+      console.log(`l = ${l}, множник = ${currentFactor.toFixed(6)}, поточний добуток = ${Z.toFixed(6)}`);
+    }
+    console.log("Кінцевий результат добутку Z =", Z);
+  </script>
+</body>
+</html>
