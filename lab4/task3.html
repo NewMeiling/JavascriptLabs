@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 4 — Завдання 3 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 3. Наповнення репозиторіїв об'єктами (Варіант 8 — Телефонізація)
+    class Repository {
+      #items = [];
+
+      constructor(initialItems = []) {
+        this.#items = [...initialItems];
+      }
+
+      create(item) {
+        this.#items.push(item);
+        return item;
+      }
+
+      readById(id) {
+        return this.#items.find(item => item.id === id);
+      }
+
+      readAll() {
+        return [...this.#items];
+      }
+
+      update(id, changes) {
+        const item = this.readById(id);
+        if (item) {
+          Object.assign(item, changes);
+        }
+        return item;
+      }
+
+      delete(id) {
+        this.#items = this.#items.filter(item => item.id !== id);
+      }
+    }
+
+    class Operator {
+      constructor(id, name, code, numbersCount) {
+        this.id = id;
+        this.name = name;
+        this.code = code;
+        this.numbersCount = numbersCount;
+      }
+
+      printToConsole() {
+        console.log(`  [${this.id}] ${this.name} (код ${this.code}), номерів: ${this.numbersCount}`);
+      }
+    }
+
+    class Connection {
+      constructor(id, operatorId, subscriberId, number, tariffPlan, debt, installDate, status, connectionType) {
+        this.id = id;
+        this.operatorId = operatorId;
+        this.subscriberId = subscriberId;
+        this.number = number;
+        this.tariffPlan = tariffPlan;
+        this.debt = debt;
+        this.installDate = installDate;
+        this.status = status;
+        this.connectionType = connectionType;
+      }
+
+      printToConsole() {
+        console.log(
+          `  [${this.id}] ${this.number} | оператор: ${this.operatorId}, абонент: ${this.subscriberId} | ` +
+          `тариф: ${this.tariffPlan}, статус: ${this.status}, борг: ${this.debt}, дата: ${this.installDate}, тип: ${this.connectionType}`
+        );
+      }
+    }
+
+    class Subscriber {
+      constructor(id, fullName, address, passportData) {
+        this.id = id;
+        this.fullName = fullName;
+        this.address = address;
+        this.passportData = passportData;
+      }
+
+      printToConsole() {
+        console.log(`  [${this.id}] ${this.fullName}, адреса: ${this.address}, паспорт: ${this.passportData}`);
+      }
+    }
+
+    const operatorRepository = new Repository([
+      new Operator("OP-1", "Kyivstar", "067", 24500000),
+      new Operator("OP-2", "Vodafone Ukraine", "050", 15200000),
+      new Operator("OP-3", "lifecell", "063", 8900000)
+    ]);
+
+    const subscriberRepository = new Repository([
+      new Subscriber("SUB-1", "Коваленко Олена Петрівна", "м. Івано-Франківськ, вул. Незалежності, 45", "СЕ 451289"),
+      new Subscriber("SUB-2", "Мельник Андрій Васильович", "м. Калуш, вул. Героїв України, 18", "СК 782341"),
+      new Subscriber("SUB-3", "Ткачук Наталія Ігорівна", "м. Коломия, вул. Мазепи, 9", "СЕ 903412")
+    ]);
+
+    const connectionRepository = new Repository([
+      new Connection("CN-1", "OP-1", "SUB-1", "+380674501122", "LOVE UA Світло", 0, "2024-05-12", "активне", "мобільний"),
+      new Connection("CN-2", "OP-1", "SUB-2", "+380674503344", "Ваш Вибір", 120, "2024-09-03", "активне", "мобільний"),
+      new Connection("CN-3", "OP-2", "SUB-3", "+380503109988", "Joice Start", 0, "2025-01-20", "активне", "мобільний")
+    ]);
+
+    console.log("=== Оператори зв'язку ===");
+    operatorRepository.readAll().forEach(item => item.printToConsole());
+
+    console.log("=== Абоненти ===");
+    subscriberRepository.readAll().forEach(item => item.printToConsole());
+
+    console.log("=== Підключення ===");
+    connectionRepository.readAll().forEach(item => item.printToConsole());
+  </script>
+</body>
+</html>
