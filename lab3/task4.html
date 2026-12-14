@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 3 — Завдання 4 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 4. Функція Delete для "Оператор зв'язку" (Варіант 8)
+    const operatorsData = [
+      { id: "OP-01", name: "Kyivstar", code: "067", numbersCount: 24500000 },
+      { id: "OP-02", name: "Vodafone Ukraine", code: "050", numbersCount: 15200000 },
+      { id: "OP-03", name: "lifecell", code: "063", numbersCount: 8900000 }
+    ];
+
+    function deleteOperator(operators, id) {
+      return operators.filter(op => op.id !== id);
+    }
+
+    const afterDelete = deleteOperator(operatorsData, "OP-02");
+
+    console.log("Вихідний масив (довжина):", operatorsData.length, operatorsData);
+    console.log("Новий масив після Delete OP-02 (довжина):", afterDelete.length, afterDelete);
+  </script>
+</body>
+</html>
