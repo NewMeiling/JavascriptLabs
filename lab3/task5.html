@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 3 — Завдання 5 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 5. Демонстрація CRUD та перевірка незмінності вихідного масиву (Варіант 8)
+    const initialOperators = [
+      { id: "OP-01", name: "Kyivstar", code: "067", numbersCount: 24500000 },
+      { id: "OP-02", name: "Vodafone Ukraine", code: "050", numbersCount: 15200000 },
+      { id: "OP-03", name: "lifecell", code: "063", numbersCount: 8900000 }
+    ];
+
+    function createOperator(operators, newOperator) {
+      return [...operators, newOperator];
+    }
+
+    function readOperatorById(operators, id) {
+      return operators.find(op => op.id === id);
+    }
+
+    function readOperatorsByName(operators, name) {
+      return operators.filter(op => op.name === name);
+    }
+
+    function updateOperator(operators, id, changes) {
+      return operators.map(op => (op.id === id ? { ...op, ...changes } : op));
+    }
+
+    function deleteOperator(operators, id) {
+      return operators.filter(op => op.id !== id);
+    }
+
+    function printOperators(operators) {
+      for (const op of operators) {
+        console.log(`[${op.id}] ${op.name} (код ${op.code}) — кількість номерів: ${op.numbersCount}`);
+      }
+    }
+
+    console.log("=== 1. Початковий масив ===");
+    printOperators(initialOperators);
+
+    console.log("=== 2. CREATE (додаємо OP-04) ===");
+    const afterCreate = createOperator(initialOperators, {
+      id: "OP-04",
+      name: "Kyivstar",
+      code: "098",
+      numbersCount: 5400000
+    });
+    printOperators(afterCreate);
+
+    console.log("=== 3. READ (find за id та filter за назвою) ===");
+    console.log("Знайдено за id 'OP-03':", readOperatorById(afterCreate, "OP-03"));
+    console.log("Оператори з назвою 'Kyivstar':", readOperatorsByName(afterCreate, "Kyivstar"));
+
+    console.log("=== 4. UPDATE (оновлюємо OP-02) ===");
+    const afterUpdate = updateOperator(afterCreate, "OP-02", { numbersCount: 15800000 });
+    printOperators(afterUpdate);
+
+    console.log("=== 5. DELETE (видаляємо OP-01) ===");
+    const afterDelete = deleteOperator(afterUpdate, "OP-01");
+    printOperators(afterDelete);
+
+    console.log("=== 6. Перевірка незмінності вихідного масиву ===");
+    console.log("Довжина initialOperators залишилась 3:", initialOperators.length === 3);
+    console.log("Початковий масив:", initialOperators);
+  </script>
+</body>
+</html>
