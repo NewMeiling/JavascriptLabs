@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 5 — Завдання 1 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 1. Клас ApiRepository для взаємодії з REST API через fetch()
+    class ApiRepository {
+      #baseUrl;
+      #type;
+
+      constructor(baseUrl, type) {
+        this.#baseUrl = baseUrl;
+        this.#type = type;
+      }
+
+      async create(item) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        if (!response.ok) {
+          throw new Error(`Помилка створення: ${response.status}`);
+        }
+        return response.json();
+      }
+
+      async readAll() {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}`);
+        if (!response.ok) {
+          throw new Error(`Помилка завантаження списку: ${response.status}`);
+        }
+        return response.json();
+      }
+
+      async readById(id) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`);
+        if (!response.ok) {
+          throw new Error(`Помилка завантаження запису: ${response.status}`);
+        }
+        return response.json();
+      }
+
+      async update(id, changes) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(changes)
+        });
+        if (!response.ok) {
+          throw new Error(`Помилка оновлення: ${response.status}`);
+        }
+        return response.json();
+      }
+
+      async delete(id) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "DELETE"
+        });
+        if (!response.ok) {
+          throw new Error(`Помилка видалення: ${response.status}`);
+        }
+        return response.json();
+      }
+    }
+
+    const API_BASE_URL = "http://localhost/mock-server/api.php";
+    const repoExample = new ApiRepository(API_BASE_URL, "operator_kitsera");
+    console.log("Клас ApiRepository готовий до роботи. Екземпляр:", repoExample);
+  </script>
+</body>
+</html>

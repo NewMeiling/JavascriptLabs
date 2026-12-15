@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 5 — Завдання 3 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 3. Створення об'єктів кожної сутності на сервері та вивід через readAll()
+    class ApiRepository {
+      #baseUrl;
+      #type;
+
+      constructor(baseUrl, type) {
+        this.#baseUrl = baseUrl;
+        this.#type = type;
+      }
+
+      async create(item) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        if (!response.ok) throw new Error(`Помилка створення: ${response.status}`);
+        return response.json();
+      }
+
+      async readAll() {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}`);
+        if (!response.ok) throw new Error(`Помилка завантаження списку: ${response.status}`);
+        return response.json();
+      }
+
+      async readById(id) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`);
+        if (!response.ok) throw new Error(`Помилка завантаження запису: ${response.status}`);
+        return response.json();
+      }
+
+      async update(id, changes) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(changes)
+        });
+        if (!response.ok) throw new Error(`Помилка оновлення: ${response.status}`);
+        return response.json();
+      }
+
+      async delete(id) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "DELETE"
+        });
+        if (!response.ok) throw new Error(`Помилка видалення: ${response.status}`);
+        return response.json();
+      }
+    }
+
+    const API_BASE_URL = "http://localhost/mock-server/api.php";
+    const operatorRepo = new ApiRepository(API_BASE_URL, "operator_kitsera");
+    const connectionRepo = new ApiRepository(API_BASE_URL, "connection_kitsera");
+    const subscriberRepo = new ApiRepository(API_BASE_URL, "subscriber_kitsera");
+
+    async function runTask3() {
+      try {
+        const op1 = await operatorRepo.create({ name: "Kyivstar", code: "067", numbersCount: 24500000 });
+        const op2 = await operatorRepo.create({ name: "Vodafone Ukraine", code: "050", numbersCount: 15200000 });
+        const op3 = await operatorRepo.create({ name: "lifecell", code: "063", numbersCount: 8900000 });
+
+        const sub1 = await subscriberRepo.create({
+          fullName: "Коваленко Олена Петрівна",
+          address: "м. Івано-Франківськ, вул. Незалежності, 45",
+          passportData: "СЕ 451289"
+        });
+        const sub2 = await subscriberRepo.create({
+          fullName: "Мельник Андрій Васильович",
+          address: "м. Калуш, вул. Героїв України, 18",
+          passportData: "СК 782341"
+        });
+        const sub3 = await subscriberRepo.create({
+          fullName: "Ткачук Наталія Ігорівна",
+          address: "м. Коломия, вул. Мазепи, 9",
+          passportData: "СЕ 903412"
+        });
+
+        await connectionRepo.create({
+          operatorId: op1.id,
+          subscriberId: sub1.id,
+          number: "+380674501122",
+          tariffPlan: "LOVE UA Світло",
+          debt: 0,
+          installDate: "2024-05-12",
+          status: "активне",
+          connectionType: "мобільний"
+        });
+        await connectionRepo.create({
+          operatorId: op1.id,
+          subscriberId: sub2.id,
+          number: "+380674503344",
+          tariffPlan: "Ваш Вибір",
+          debt: 120,
+          installDate: "2024-09-03",
+          status: "активне",
+          connectionType: "мобільний"
+        });
+        await connectionRepo.create({
+          operatorId: op2.id,
+          subscriberId: sub3.id,
+          number: "+380503109988",
+          tariffPlan: "Joice Start",
+          debt: 0,
+          installDate: "2025-01-20",
+          status: "активне",
+          connectionType: "мобільний"
+        });
+
+        const operators = await operatorRepo.readAll();
+        console.log("=== Оператори на сервері (operator_kitsera) ===");
+        for (const op of operators) {
+          console.log(`ID ${op.id}: ${op.name}, код ${op.code}, номерів: ${op.numbersCount}`);
+        }
+
+        const subscribers = await subscriberRepo.readAll();
+        console.log("=== Абоненти на сервері (subscriber_kitsera) ===");
+        for (const sub of subscribers) {
+          console.log(`ID ${sub.id}: ${sub.fullName}, адреса: ${sub.address}, паспорт: ${sub.passportData}`);
+        }
+
+        const connections = await connectionRepo.readAll();
+        console.log("=== Підключення на сервері (connection_kitsera) ===");
+        for (const conn of connections) {
+          console.log(
+            `ID ${conn.id}: № ${conn.number} (оператор ${conn.operatorId}, абонент ${conn.subscriberId}), ` +
+            `тариф "${conn.tariffPlan}", статус: ${conn.status}, борг: ${conn.debt}`
+          );
+        }
+      } catch (error) {
+        console.error("Помилка:", error.message);
+      }
+    }
+
+    runTask3();
+  </script>
+</body>
+</html>

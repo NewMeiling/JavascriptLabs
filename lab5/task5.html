@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 5 — Завдання 5 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 5. Зв'язок "багато до багатьох" з даними, отриманими через readAll() з сервера
+    class ApiRepository {
+      #baseUrl;
+      #type;
+
+      constructor(baseUrl, type) {
+        this.#baseUrl = baseUrl;
+        this.#type = type;
+      }
+
+      async readAll() {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}`);
+        if (!response.ok) throw new Error(`Помилка завантаження списку: ${response.status}`);
+        return response.json();
+      }
+    }
+
+    const API_BASE_URL = "http://localhost/mock-server/api.php";
+    const operatorRepo = new ApiRepository(API_BASE_URL, "operator_kitsera");
+    const connectionRepo = new ApiRepository(API_BASE_URL, "connection_kitsera");
+    const subscriberRepo = new ApiRepository(API_BASE_URL, "subscriber_kitsera");
+
+    async function runTask5() {
+      try {
+        const operators = await operatorRepo.readAll();
+        const connections = await connectionRepo.readAll();
+        const subscribers = await subscriberRepo.readAll();
+
+        console.log("Отримано з сервера:", {
+          operatorsCount: operators.length,
+          connectionsCount: connections.length,
+          subscribersCount: subscribers.length
+        });
+
+        const matchedOperator = operators.find(
+          op => connections.filter(conn => String(conn.operatorId) === String(op.id)).length >= 2
+        );
+
+        if (!matchedOperator) {
+          console.log("Не знайдено оператора з двома або більше підключеннями. Спочатку запустіть task3.html.");
+          return;
+        }
+
+        const relatedConnections = connections.filter(
+          conn => String(conn.operatorId) === String(matchedOperator.id)
+        );
+
+        console.log(
+          `Зв'язок "багато до багатьох": оператор "${matchedOperator.name}" (id=${matchedOperator.id}) має ${relatedConnections.length} підключення:`
+        );
+
+        for (const conn of relatedConnections) {
+          const sub = subscribers.find(s => String(s.id) === String(conn.subscriberId));
+          console.log(
+            `- Підключення id=${conn.id} (№ ${conn.number}) -> абонент: ${sub ? sub.fullName : "невідомий"} (id=${conn.subscriberId}), статус: ${conn.status}`
+          );
+        }
+      } catch (error) {
+        console.error("Помилка:", error.message);
+      }
+    }
+
+    runTask5();
+  </script>
+</body>
+</html>

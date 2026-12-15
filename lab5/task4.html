@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 5 — Завдання 4 (Варіант 8)</title>
+</head>
+<body>
+  <script>
+    // Завдання 4. Оновлення та видалення об'єктів кожної сутності на сервері
+    class ApiRepository {
+      #baseUrl;
+      #type;
+
+      constructor(baseUrl, type) {
+        this.#baseUrl = baseUrl;
+        this.#type = type;
+      }
+
+      async create(item) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        if (!response.ok) throw new Error(`Помилка створення: ${response.status}`);
+        return response.json();
+      }
+
+      async readAll() {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}`);
+        if (!response.ok) throw new Error(`Помилка завантаження списку: ${response.status}`);
+        return response.json();
+      }
+
+      async readById(id) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`);
+        if (!response.ok) throw new Error(`Помилка завантаження запису: ${response.status}`);
+        return response.json();
+      }
+
+      async update(id, changes) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(changes)
+        });
+        if (!response.ok) throw new Error(`Помилка оновлення: ${response.status}`);
+        return response.json();
+      }
+
+      async delete(id) {
+        const response = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "DELETE"
+        });
+        if (!response.ok) throw new Error(`Помилка видалення: ${response.status}`);
+        return response.json();
+      }
+    }
+
+    const API_BASE_URL = "http://localhost/mock-server/api.php";
+    const operatorRepo = new ApiRepository(API_BASE_URL, "operator_kitsera");
+    const connectionRepo = new ApiRepository(API_BASE_URL, "connection_kitsera");
+    const subscriberRepo = new ApiRepository(API_BASE_URL, "subscriber_kitsera");
+
+    async function runTask4() {
+      try {
+        const opToUpdate = await operatorRepo.create({ name: "Оператор Оновлення", code: "091", numbersCount: 100000 });
+        const opToDelete = await operatorRepo.create({ name: "Оператор Видалення", code: "092", numbersCount: 50000 });
+
+        const subToUpdate = await subscriberRepo.create({
+          fullName: "Абонент Оновлення",
+          address: "м. Львів, вул. Городоцька, 1",
+          passportData: "АА 111111"
+        });
+        const subToDelete = await subscriberRepo.create({
+          fullName: "Абонент Видалення",
+          address: "м. Київ, вул. Садова, 2",
+          passportData: "АА 222222"
+        });
+
+        const connToUpdate = await connectionRepo.create({
+          operatorId: opToUpdate.id,
+          subscriberId: subToUpdate.id,
+          number: "+380910000001",
+          tariffPlan: "Старт",
+          debt: 85,
+          installDate: "2026-01-10",
+          status: "активне",
+          connectionType: "мобільний"
+        });
+        const connToDelete = await connectionRepo.create({
+          operatorId: opToDelete.id,
+          subscriberId: subToDelete.id,
+          number: "+380920000002",
+          tariffPlan: "Базовий",
+          debt: 0,
+          installDate: "2026-02-01",
+          status: "активне",
+          connectionType: "фіксований"
+        });
+
+        // 1. UPDATE по одному об'єкту кожної сутності
+        await operatorRepo.update(opToUpdate.id, { numbersCount: 120000 });
+        console.log("Оператори після update:", await operatorRepo.readAll());
+
+        await subscriberRepo.update(subToUpdate.id, { address: "м. Івано-Франківськ, вул. Галицька, 10" });
+        console.log("Абоненти після update:", await subscriberRepo.readAll());
+
+        await connectionRepo.update(connToUpdate.id, { debt: 0, status: "оплачено" });
+        console.log("Підключення після update:", await connectionRepo.readAll());
+
+        // 2. DELETE по одному іншому об'єкту кожної сутності
+        await operatorRepo.delete(opToDelete.id);
+        console.log("Оператори після delete:", await operatorRepo.readAll());
+
+        await subscriberRepo.delete(subToDelete.id);
+        console.log("Абоненти після delete:", await subscriberRepo.readAll());
+
+        await connectionRepo.delete(connToDelete.id);
+        console.log("Підключення після delete:", await connectionRepo.readAll());
+      } catch (error) {
+        console.error("Помилка:", error.message);
+      }
+    }
+
+    runTask4();
+  </script>
+</body>
+</html>
