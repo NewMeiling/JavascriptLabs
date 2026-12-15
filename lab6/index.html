@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Лабораторна робота 6 — Телефонія (Варіант 8)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f7f8fa; color: #222; }
+    h1 { margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 8px 16px; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 4px; }
+    .tab-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .tab-panel { display: none; background: #fff; padding: 16px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .tab-panel.active { display: block; }
+    .hidden { display: none; }
+    .form-section { margin: 14px 0; padding: 14px; background: #f1f5f9; border-radius: 6px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+    input, select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    button { padding: 6px 12px; cursor: pointer; border-radius: 4px; border: 1px solid #94a3b8; background: #fff; }
+    .btn-primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .edit-btn { background: #f59e0b; color: #fff; border-color: #d97706; margin-right: 6px; }
+    .delete-btn { background: #dc2626; color: #fff; border-color: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; font-size: 14px; }
+    th { background: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <h1>Керування телефонією (Варіант 8)</h1>
+
+  <!-- 1. Вкладки -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="operators-panel">Оператори</button>
+    <button class="tab-btn" data-tab="subscribers-panel">Абоненти</button>
+    <button class="tab-btn" data-tab="connections-panel">Підключення</button>
+  </div>
+
+  <!-- Панель 1: Оператори -->
+  <section id="operators-panel" class="tab-panel active">
+    <h2>Оператори зв'язку</h2>
+    <button id="add-operator-btn" class="btn-primary">Додати оператора</button>
+
+    <div id="operator-form-section" class="form-section hidden">
+      <form id="operator-form">
+        <div class="form-row">
+          <label>Назва <input type="text" name="name" required></label>
+          <label>Код мережі <input type="text" name="code" required></label>
+          <label>Кількість номерів <input type="number" name="numbersCount" required></label>
+        </div>
+        <button type="submit" class="btn-primary">Зберегти</button>
+        <button type="button" id="cancel-operator-btn">Скасувати</button>
+      </form>
+    </div>
+
+    <div id="operators-container"></div>
+  </section>
+
+  <!-- Панель 2: Абоненти -->
+  <section id="subscribers-panel" class="tab-panel">
+    <h2>Абоненти</h2>
+    <button id="add-subscriber-btn" class="btn-primary">Додати абонента</button>
+
+    <div id="subscriber-form-section" class="form-section hidden">
+      <form id="subscriber-form">
+        <div class="form-row">
+          <label>ПІБ <input type="text" name="fullName" required></label>
+          <label>Адреса <input type="text" name="address" required></label>
+          <label>Паспортні дані <input type="text" name="passportData" required></label>
+        </div>
+        <button type="submit" class="btn-primary">Зберегти</button>
+        <button type="button" id="cancel-subscriber-btn">Скасувати</button>
+      </form>
+    </div>
+
+    <div id="subscribers-container"></div>
+  </section>
+
+  <!-- Панель 3: Підключення -->
+  <section id="connections-panel" class="tab-panel">
+    <h2>Підключення</h2>
+    <button id="add-connection-btn" class="btn-primary">Додати підключення</button>
+
+    <div id="connection-form-section" class="form-section hidden">
+      <form id="connection-form">
+        <div class="form-row">
+          <label>Оператор
+            <select name="operatorId" id="conn-operator-select" required></select>
+          </label>
+          <label>Абонент
+            <select name="subscriberId" id="conn-subscriber-select" required></select>
+          </label>
+          <label>Номер телефону <input type="text" name="number" required></label>
+          <label>Тарифний план <input type="text" name="tariffPlan" required></label>
+        </div>
+        <div class="form-row">
+          <label>Борг <input type="number" name="debt" value="0" required></label>
+          <label>Дата підключення <input type="date" name="installDate" required></label>
+          <label>Статус
+            <select name="status">
+              <option value="активне">активне</option>
+              <option value="призупинене">призупинене</option>
+              <option value="оплачено">оплачено</option>
+            </select>
+          </label>
+          <label>Тип підключення
+            <select name="connectionType">
+              <option value="мобільний">мобільний</option>
+              <option value="фіксований">фіксований</option>
+            </select>
+          </label>
+        </div>
+        <button type="submit" class="btn-primary">Зберегти</button>
+        <button type="button" id="cancel-connection-btn">Скасувати</button>
+      </form>
+    </div>
+
+    <div id="connections-container"></div>
+  </section>
+
+  <script>
+    // Клас ApiRepository з ЛР №5
+    class ApiRepository {
+      #baseUrl;
+      #type;
+
+      constructor(baseUrl, type) {
+        this.#baseUrl = baseUrl;
+        this.#type = type;
+      }
+
+      async create(item) {
+        const res = await fetch(`${this.#baseUrl}?type=${this.#type}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        if (!res.ok) throw new Error(`Помилка створення: ${res.status}`);
+        return res.json();
+      }
+
+      async readAll() {
+        const res = await fetch(`${this.#baseUrl}?type=${this.#type}`);
+        if (!res.ok) throw new Error(`Помилка завантаження: ${res.status}`);
+        return res.json();
+      }
+
+      async update(id, changes) {
+        const res = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(changes)
+        });
+        if (!res.ok) throw new Error(`Помилка оновлення: ${res.status}`);
+        return res.json();
+      }
+
+      async delete(id) {
+        const res = await fetch(`${this.#baseUrl}?type=${this.#type}&id=${id}`, {
+          method: "DELETE"
+        });
+        if (!res.ok) throw new Error(`Помилка видалення: ${res.status}`);
+        return res.json();
+      }
+    }
+
+    const API_BASE_URL = "http://localhost/mock-server/api.php";
+    const operatorRepo = new ApiRepository(API_BASE_URL, "operator_kitsera");
+    const subscriberRepo = new ApiRepository(API_BASE_URL, "subscriber_kitsera");
+    const connectionRepo = new ApiRepository(API_BASE_URL, "connection_kitsera");
+
+    let cachedOperators = [];
+    let cachedSubscribers = [];
+    let cachedConnections = [];
+
+    let editingOperatorId = null;
+    let editingSubscriberId = null;
+    let editingConnectionId = null;
+
+    // 1. Вкладки
+    function initTabs() {
+      const buttons = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".tab-panel");
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          buttons.forEach(b => b.classList.remove("active"));
+          panels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+    }
+
+    // 2-3. Узагальнена генерація таблиці та рядка з кнопками Дій
+    function renderRow(item, columns) {
+      const tr = document.createElement("tr");
+      columns.forEach(col => {
+        const td = document.createElement("td");
+        td.textContent = col.render ? col.render(item) : item[col.key];
+        tr.append(td);
+      });
+      const actionsTd = document.createElement("td");
+      actionsTd.innerHTML = `
+        <button class="edit-btn" data-id="${item.id}">Редагувати</button>
+        <button class="delete-btn" data-id="${item.id}">Видалити</button>
+      `;
+      tr.append(actionsTd);
+      return tr;
+    }
+
+    function renderTable(containerSelector, items, columns) {
+      const container = document.querySelector(containerSelector);
+      container.innerHTML = "";
+
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+
+      columns.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col.label;
+        headRow.append(th);
+      });
+
+      const actionsTh = document.createElement("th");
+      actionsTh.textContent = "Дії";
+      headRow.append(actionsTh);
+      thead.append(headRow);
+      table.append(thead);
+
+      const tbody = document.createElement("tbody");
+      for (const item of items) {
+        tbody.append(renderRow(item, columns));
+      }
+      table.append(tbody);
+      container.append(table);
+    }
+
+    function updateConnectionSelects() {
+      const opSelect = document.getElementById("conn-operator-select");
+      const subSelect = document.getElementById("conn-subscriber-select");
+
+      opSelect.innerHTML = cachedOperators
+        .map(op => `<option value="${op.id}">${op.name} (${op.code})</option>`)
+        .join("");
+
+      subSelect.innerHTML = cachedSubscribers
+        .map(sub => `<option value="${sub.id}">${sub.fullName}</option>`)
+        .join("");
+    }
+
+    // Оновлення списків із сервера
+    async function refreshOperators() {
+      cachedOperators = await operatorRepo.readAll();
+      renderTable("#operators-container", cachedOperators, [
+        { key: "id", label: "ID" },
+        { key: "name", label: "Назва" },
+        { key: "code", label: "Код" },
+        { key: "numbersCount", label: "Номерів" }
+      ]);
+      updateConnectionSelects();
+    }
+
+    async function refreshSubscribers() {
+      cachedSubscribers = await subscriberRepo.readAll();
+      renderTable("#subscribers-container", cachedSubscribers, [
+        { key: "id", label: "ID" },
+        { key: "fullName", label: "ПІБ" },
+        { key: "address", label: "Адреса" },
+        { key: "passportData", label: "Паспорт" }
+      ]);
+      updateConnectionSelects();
+    }
+
+    async function refreshConnections() {
+      cachedConnections = await connectionRepo.readAll();
+      renderTable("#connections-container", cachedConnections, [
+        { key: "id", label: "ID" },
+        {
+          label: "Оператор",
+          render: c => {
+            const op = cachedOperators.find(o => String(o.id) === String(c.operatorId));
+            return op ? op.name : `ID ${c.operatorId}`;
+          }
+        },
+        {
+          label: "Абонент",
+          render: c => {
+            const sub = cachedSubscribers.find(s => String(s.id) === String(c.subscriberId));
+            return sub ? sub.fullName : `ID ${c.subscriberId}`;
+          }
+        },
+        { key: "number", label: "Номер" },
+        { key: "tariffPlan", label: "Тариф" },
+        { key: "debt", label: "Борг" },
+        { key: "status", label: "Статус" },
+        { key: "connectionType", label: "Тип" }
+      ]);
+    }
+
+    // --- ОПЕРАТОРИ ---
+    const opFormSection = document.getElementById("operator-form-section");
+    const opForm = document.getElementById("operator-form");
+
+    document.getElementById("add-operator-btn").addEventListener("click", () => {
+      editingOperatorId = null;
+      opForm.reset();
+      opFormSection.classList.remove("hidden");
+    });
+    document.getElementById("cancel-operator-btn").addEventListener("click", () => {
+      editingOperatorId = null;
+      opFormSection.classList.add("hidden");
+    });
+
+    opForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        name: opForm.name.value.trim(),
+        code: opForm.code.value.trim(),
+        numbersCount: Number(opForm.numbersCount.value)
+      };
+      if (editingOperatorId) {
+        await operatorRepo.update(editingOperatorId, data);
+        editingOperatorId = null;
+      } else {
+        await operatorRepo.create(data);
+      }
+      opFormSection.classList.add("hidden");
+      await refreshOperators();
+      await refreshConnections();
+    });
+
+    document.getElementById("operators-container").addEventListener("click", async (e) => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+
+      if (e.target.classList.contains("edit-btn")) {
+        const item = cachedOperators.find(o => String(o.id) === String(id));
+        if (!item) return;
+        editingOperatorId = id;
+        opForm.name.value = item.name;
+        opForm.code.value = item.code;
+        opForm.numbersCount.value = item.numbersCount;
+        opFormSection.classList.remove("hidden");
+      } else if (e.target.classList.contains("delete-btn")) {
+        if (!confirm("Видалити цього оператора?")) return;
+        await operatorRepo.delete(id);
+        await refreshOperators();
+      }
+    });
+
+    // --- АБОНЕНТИ ---
+    const subFormSection = document.getElementById("subscriber-form-section");
+    const subForm = document.getElementById("subscriber-form");
+
+    document.getElementById("add-subscriber-btn").addEventListener("click", () => {
+      editingSubscriberId = null;
+      subForm.reset();
+      subFormSection.classList.remove("hidden");
+    });
+    document.getElementById("cancel-subscriber-btn").addEventListener("click", () => {
+      editingSubscriberId = null;
+      subFormSection.classList.add("hidden");
+    });
+
+    subForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        fullName: subForm.fullName.value.trim(),
+        address: subForm.address.value.trim(),
+        passportData: subForm.passportData.value.trim()
+      };
+      if (editingSubscriberId) {
+        await subscriberRepo.update(editingSubscriberId, data);
+        editingSubscriberId = null;
+      } else {
+        await subscriberRepo.create(data);
+      }
+      subFormSection.classList.add("hidden");
+      await refreshSubscribers();
+      await refreshConnections();
+    });
+
+    document.getElementById("subscribers-container").addEventListener("click", async (e) => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+
+      if (e.target.classList.contains("edit-btn")) {
+        const item = cachedSubscribers.find(s => String(s.id) === String(id));
+        if (!item) return;
+        editingSubscriberId = id;
+        subForm.fullName.value = item.fullName;
+        subForm.address.value = item.address;
+        subForm.passportData.value = item.passportData;
+        subFormSection.classList.remove("hidden");
+      } else if (e.target.classList.contains("delete-btn")) {
+        if (!confirm("Видалити цього абонента?")) return;
+        await subscriberRepo.delete(id);
+        await refreshSubscribers();
+      }
+    });
+
+    // --- ПІДКЛЮЧЕННЯ ---
+    const connFormSection = document.getElementById("connection-form-section");
+    const connForm = document.getElementById("connection-form");
+
+    document.getElementById("add-connection-btn").addEventListener("click", () => {
+      editingConnectionId = null;
+      connForm.reset();
+      updateConnectionSelects();
+      connFormSection.classList.remove("hidden");
+    });
+    document.getElementById("cancel-connection-btn").addEventListener("click", () => {
+      editingConnectionId = null;
+      connFormSection.classList.add("hidden");
+    });
+
+    connForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        operatorId: Number(connForm.operatorId.value),
+        subscriberId: Number(connForm.subscriberId.value),
+        number: connForm.number.value.trim(),
+        tariffPlan: connForm.tariffPlan.value.trim(),
+        debt: Number(connForm.debt.value),
+        installDate: connForm.installDate.value,
+        status: connForm.status.value,
+        connectionType: connForm.connectionType.value
+      };
+      if (editingConnectionId) {
+        await connectionRepo.update(editingConnectionId, data);
+        editingConnectionId = null;
+      } else {
+        await connectionRepo.create(data);
+      }
+      connFormSection.classList.add("hidden");
+      await refreshConnections();
+    });
+
+    document.getElementById("connections-container").addEventListener("click", async (e) => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+
+      if (e.target.classList.contains("edit-btn")) {
+        const item = cachedConnections.find(c => String(c.id) === String(id));
+        if (!item) return;
+        editingConnectionId = id;
+        updateConnectionSelects();
+        connForm.operatorId.value = item.operatorId;
+        connForm.subscriberId.value = item.subscriberId;
+        connForm.number.value = item.number;
+        connForm.tariffPlan.value = item.tariffPlan;
+        connForm.debt.value = item.debt;
+        connForm.installDate.value = item.installDate || "";
+        connForm.status.value = item.status;
+        connForm.connectionType.value = item.connectionType;
+        connFormSection.classList.remove("hidden");
+      } else if (e.target.classList.contains("delete-btn")) {
+        if (!confirm("Видалити це підключення?")) return;
+        await connectionRepo.delete(id);
+        await refreshConnections();
+      }
+    });
+
+    // Початкове завантаження
+    async function initApp() {
+      initTabs();
+      await refreshOperators();
+      await refreshSubscribers();
+      await refreshConnections();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
